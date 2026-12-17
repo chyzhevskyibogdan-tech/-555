@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turtle Art & Architecture Studio — Студія Архітектури та Мистецтва Черепашок</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0f1d2e;
+      --bg-card: #16283f;
+      --gold: #f4cb5f;
+      --cream: #f4ede1;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c1724; }
+    ::-webkit-scrollbar-thumb { background: #2c435e; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f4cb5f; }
+    .canvas-shadow {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(244, 203, 95, 0.25);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f4cb5f 0%, #d4a130 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-700/60 bg-[#0f1d2e]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-[#0f1d2e] shadow-lg">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 4c-4.4 0-8 2.9-8 6.5S7.6 17 12 17s8-2.9 8-6.5S16.4 4 12 4z" fill="currentColor" fill-opacity="0.2"/>
+            <circle cx="12" cy="10.5" r="2.5"/>
+            <path d="M5 14l-2 3M19 14l2 3M7 6L5 4M17 6l2-2M12 17v3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="app-title" class="text-base sm:text-lg font-extrabold tracking-tight text-[#f4cb5f] leading-tight">
+            Студія Архітектури та Мистецтва Черепашок
+          </h1>
+          <p id="app-subtitle" class="text-[11px] sm:text-xs text-slate-300">
+            1000+ генеративних робіт • Дві живі черепашки-художники • GitHub Pages Ready
+          </p>
+        </div>
+      </div>
+
+      <!-- Language Switcher -->
+      <div class="flex items-center gap-2">
+        <label for="lang-select" id="lang-label" class="text-xs font-medium text-slate-300 hidden sm:inline">Мова:</label>
+        <select id="lang-select" class="bg-[#1a304a] text-[#f4ede1] border border-slate-600/80 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#f4cb5f] cursor-pointer">
+          <option value="uk">🇺🇦 Українська (UK)</option>
+          <option value="en-GB">🇬🇧 English (UK)</option>
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="de">🇩🇪 Deutsch (DE)</option>
+          <option value="pl">🇵🇱 Polski (PL)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left: Interactive Canvas Studio -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <!-- Current Artwork Header -->
+      <div class="bg-[#16283f] border border-slate-700/70 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="current-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#f4cb5f]/20 text-[#f4cb5f]">
+              #001 • Архітектура
+            </span>
+            <span id="current-substyle" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-700/80 text-slate-200">
+              Собори
+            </span>
+          </div>
+          <h2 id="current-title" class="text-lg sm:text-xl font-bold text-[#f4ede1]">
+            Софія Київська та Карпати
+          </h2>
+        </div>
+
+        <!-- Turtle Legend -->
+        <div class="flex items-center gap-3 text-xs">
+          <div class="flex items-center gap-1.5 bg-[#0f1d2e] px-2.5 py-1.5 rounded-xl border border-[#f4cb5f]/40">
+            <span class="w-3 h-3 rounded-full bg-[#f4cb5f] inline-block shadow"></span>
+            <span id="legend-contour" class="text-slate-200 font-medium">Контурна</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-[#0f1d2e] px-2.5 py-1.5 rounded-xl border border-sky-400/40">
+            <span class="w-3 h-3 rounded-full bg-sky-400 inline-block shadow"></span>
+            <span id="legend-fill" class="text-slate-200 font-medium">Заповнювачка</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Frame -->
+      <div class="relative w-full aspect-square max-h-[580px] mx-auto bg-[#f4ede1] rounded-2xl overflow-hidden canvas-shadow">
+        <canvas id="artCanvas" class="w-full h-full block"></canvas>
+        <!-- Overlay Status Pill -->
+        <div class="absolute top-3 left-3 bg-[#0f1d2e]/85 backdrop-blur-sm text-[#f4ede1] px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-2 border border-white/10">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="turtle-status">Готово до малювання</span>
+        </div>
+        <div class="absolute top-3 right-3 bg-[#0f1d2e]/85 backdrop-blur-sm text-[#f4cb5f] px-3 py-1.5 rounded-full text-xs font-bold border border-white/10">
+          <span id="progress-text">0%</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-[#16283f] rounded-full h-2.5 overflow-hidden border border-slate-700/70">
+        <div id="progress-bar" class="h-full gold-gradient transition-all duration-100 ease-linear" style="width: 0%;"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <button id="btn-play" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-sm gold-gradient text-[#0f1d2e] hover:brightness-110 active:scale-[0.98] transition cursor-pointer shadow">
+          <span>▶</span> <span data-i18n="play">Старт</span>
+        </button>
+        <button id="btn-pause" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-sm bg-[#1f3652] text-[#f4ede1] hover:bg-[#2a476a] active:scale-[0.98] transition border border-slate-600 cursor-pointer">
+          <span>⏸</span> <span data-i18n="pause">Пауза</span>
+        </button>
+        <button id="btn-reset" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-sm bg-[#1f3652] text-[#f4ede1] hover:bg-[#2a476a] active:scale-[0.98] transition border border-slate-600 cursor-pointer">
+          <span>↺</span> <span data-i18n="reset">Спочатку</span>
+        </button>
+        <button id="btn-random" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-sm bg-[#1f3652] text-[#f4cb5f] hover:bg-[#2a476a] active:scale-[0.98] transition border border-[#f4cb5f]/40 cursor-pointer">
+          <span>🎲</span> <span data-i18n="random">Випадкова</span>
+        </button>
+        <button id="btn-save" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-sm bg-emerald-600 text-white hover:bg-emerald-500 active:scale-[0.98] transition cursor-pointer shadow">
+          <span>⬇</span> <span data-i18n="save">PNG</span>
+        </button>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="bg-[#16283f] border border-slate-700/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="speed-slider" id="speed-label" class="text-xs sm:text-sm font-semibold text-[#f4ede1]">
+              Швидкість малювання
+            </label>
+            <span id="speed-value" class="text-xs font-bold text-[#f4cb5f] bg-[#0f1d2e] px-2.5 py-0.5 rounded-lg">4x</span>
+          </div>
+          <input id="speed-slider" type="range" min="1" max="20" value="4" class="w-full accent-[#f4cb5f] cursor-pointer" />
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-speed="1" class="speed-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1d2e] border border-slate-600 hover:border-[#f4cb5f] cursor-pointer" data-i18n="slow">Повільно</button>
+          <button data-speed="4" class="speed-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#f4cb5f] text-[#0f1d2e] border border-[#f4cb5f] cursor-pointer" data-i18n="normal">Нормально</button>
+          <button data-speed="12" class="speed-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1d2e] border border-slate-600 hover:border-[#f4cb5f] cursor-pointer" data-i18n="fast">Швидко</button>
+          <button data-speed="999" class="speed-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0f1d2e] border border-slate-600 hover:border-[#f4cb5f] cursor-pointer" data-i18n="instant">Миттєво</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: 1000+ Catalog Explorer -->
+    <aside class="lg:col-span-5 flex flex-col gap-4 bg-[#16283f] border border-slate-700/70 rounded-2xl p-4 h-[calc(100vh-110px)] min-h-[540px] lg:sticky lg:top-20">
+      <div>
+        <h3 id="catalog-heading" class="text-base font-bold text-[#f4cb5f] mb-2">
+          Каталог картин (1000 видів)
+        </h3>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-[#0f1d2e] p-1 rounded-xl mb-3">
+          <button data-tab="all" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-[#f4cb5f] text-[#0f1d2e] transition cursor-pointer" id="tab-all">Всі (1000)</button>
+          <button data-tab="architecture" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer" id="tab-arch">Архітектура (500)</button>
+          <button data-tab="art" class="tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer" id="tab-art">Мистецтво (500)</button>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="search-input" type="text" placeholder="Пошук за назвою або #..." class="w-full bg-[#0f1d2e] text-[#f4ede1] placeholder-slate-400 border border-slate-600/80 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#f4cb5f]" />
+          <select id="substyle-select" class="w-full bg-[#0f1d2e] text-[#f4ede1] border border-slate-600/80 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#f4cb5f] cursor-pointer">
+            <option value="all">Всі підстилі</option>
+          </select>
+        </div>
+        <div id="catalog-count" class="text-[11px] text-slate-400 mt-2">
+          Знайдено: 1000
+        </div>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="catalog-list" class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Load More -->
+      <button id="btn-load-more" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-[#0f1d2e] hover:bg-[#1f3652] text-[#f4cb5f] border border-[#f4cb5f]/40 transition cursor-pointer">
+        Завантажити ще
+      </button>
+    </aside>
+
+  </main>
+
+  <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-400">
+    <span id="footer-text">Turtle Art & Architecture Studio — надихаємося Софією Київською, Карпатами та авангардом Казимира Малевича.</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. MULTILINGUAL DICTIONARY (uk, en-GB, en-US, de, pl)
+    // =========================================================================
+    const I18N = {
+      "uk": {
+        appTitle: "Студія Архітектури та Мистецтва Черепашок",
+        appSubtitle: "1000+ генеративних робіт • Дві живі черепашки-художники • GitHub Pages Ready",
+        langLabel: "Мова:",
+        legendContour: "Контурна",
+        legendFill: "Заповнювачка",
+        play: "Старт",
+        pause: "Пауза",
+        reset: "Спочатку",
+        random: "Випадкова",
+        save: "PNG",
+        speedLabel: "Швидкість малювання",
+        slow: "Повільно",
+        normal: "Нормально",
+        fast: "Швидко",
+        instant: "Миттєво",
+        catalogHeading: "Каталог картин (1000 видів)",
+        tabAll: "Всі (1000)",
+        tabArch: "Архітектура (500)",
+        tabArt: "Мистецтво (500)",
+        searchPlaceholder: "Пошук за назвою або #...",
+        allSubstyles: "Всі підстилі",
+        found: "Знайдено",
+        loadMore: "Завантажити ще",
+        statusReady: "Готово до малювання",
+        statusContour: "Золота черепашка малює контур...",
+        statusFill: "Блакитна черепашка замальовує шари...",
+        statusPaused: "На паузі",
+        statusDone: "Картину завершено!",
+        catArch: "Архітектура",
+        catArt: "Мистецтво",
+        sophiaTitle: "Софія Київська та Карпати",
+        malevichTitle: "Чорний квадрат (Малевич)",
+        footer: "Turtle Art & Architecture Studio — натхненно Софією Київською, Карпатами та авангардом Малевича.",
+        subArch: ["Собори", "Вежі", "Замки", "Мости", "Палаци", "Гори та храми"],
+        subArt: ["Супрематизм", "Кубізм", "Оптичне мистецтво", "Абстракція", "Геометрія", "Мозаїка"]
+      },
+      "en-GB": {
+        appTitle: "Turtle Art & Architecture Studio",
+        appSubtitle: "1,000+ procedural artworks • Two live artist turtles • GitHub Pages Ready",
+        langLabel: "Language:",
+        legendContour: "Contour",
+        legendFill: "Fill Brush",
+        play: "Play",
+        pause: "Pause",
+        reset: "Reset",
+        random: "Random",
+        save: "PNG",
+        speedLabel: "Drawing Speed",
+        slow: "Slow",
+        normal: "Normal",
+        fast: "Fast",
+        instant: "Instant",
+        catalogHeading: "Artwork Catalogue (1,000 styles)",
+        tabAll: "All (1000)",
+        tabArch: "Architecture (500)",
+        tabArt: "Art (500)",
+        searchPlaceholder: "Search by title or #...",
+        allSubstyles: "All substyles",
+        found: "Found",
+        loadMore: "Load More",
+        statusReady: "Ready to paint",
+        statusContour: "Gold turtle drawing contours...",
+        statusFill: "Blue turtle filling colour layers...",
+        statusPaused: "Paused",
+        statusDone: "Artwork complete!",
+        catArch: "Architecture",
+        catArt: "Art",
+        sophiaTitle: "St. Sophia Cathedral & Carpathians",
+        malevichTitle: "Black Square (Malevich)",
+        footer: "Turtle Art & Architecture Studio — inspired by St. Sophia of Kyiv, the Carpathians, and Malevich.",
+        subArch: ["Cathedrals", "Towers", "Castles", "Bridges", "Palaces", "Mountain Temples"],
+        subArt: ["Suprematism", "Cubism", "Op Art", "Abstraction", "Geometry", "Mosaic"]
+      },
+      "en-US": {
+        appTitle: "Turtle Art & Architecture Studio",
+        appSubtitle: "1,000+ generative artworks • Two live artist turtles • GitHub Pages Ready",
+        langLabel: "Language:",
+        legendContour: "Outline",
+        legendFill: "Color Fill",
+        play: "Play",
+        pause: "Pause",
+        reset: "Reset",
+        random: "Random",
+        save: "PNG",
+        speedLabel: "Drawing Speed",
+        slow: "Slow",
+        normal: "Normal",
+        fast: "Fast",
+        instant: "Instant",
+        catalogHeading: "Artwork Catalog (1,000 styles)",
+        tabAll: "All (1000)",
+        tabArch: "Architecture (500)",
+        tabArt: "Art (500)",
+        searchPlaceholder: "Search by title or #...",
+        allSubstyles: "All substyles",
+        found: "Found",
+        loadMore: "Load More",
+        statusReady: "Ready to paint",
+        statusContour: "Gold turtle drawing outlines...",
+        statusFill: "Blue turtle filling color layers...",
+        statusPaused: "Paused",
+        statusDone: "Artwork finished!",
+        catArch: "Architecture",
+        catArt: "Art",
+        sophiaTitle: "St. Sophia Cathedral & Carpathians",
+        malevichTitle: "Black Square (Malevich)",
+        footer: "Turtle Art & Architecture Studio — inspired by St. Sophia of Kyiv, the Carpathians, and Malevich.",
+        subArch: ["Cathedrals", "Towers", "Castles", "Bridges", "Palaces", "Mountain Temples"],
+        subArt: ["Suprematism", "Cubism", "Op Art", "Abstraction", "Geometry", "Mosaic"]
+      },
+      "de": {
+        appTitle: "Turtle Kunst- & Architektur-Studio",
+        appSubtitle: "1.000+ generative Werke • Zwei lebendige Künstler-Schildkröten • GitHub Pages",
+        langLabel: "Sprache:",
+        legendContour: "Kontur",
+        legendFill: "Füllung",
+        play: "Start",
+        pause: "Pause",
+        reset: "Neustart",
+        random: "Zufall",
+        save: "PNG",
+        speedLabel: "Zeichengeschwindigkeit",
+        slow: "Langsam",
+        normal: "Normal",
+        fast: "Schnell",
+        instant: "Sofort",
+        catalogHeading: "Katalog (1.000 Stile)",
+        tabAll: "Alle (1000)",
+        tabArch: "Architektur (500)",
+        tabArt: "Kunst (500)",
+        searchPlaceholder: "Suche nach Titel oder #...",
+        allSubstyles: "Alle Unterstile",
+        found: "Gefunden",
+        loadMore: "Mehr laden",
+        statusReady: "Bereit zum Malen",
+        statusContour: "Goldene Schildkröte zeichnet Konturen...",
+        statusFill: "Blaue Schildkröte füllt Farben...",
+        statusPaused: "Pausiert",
+        statusDone: "Bild fertiggestellt!",
+        catArch: "Architektur",
+        catArt: "Kunst",
+        sophiaTitle: "Sophienkathedrale & Karpaten",
+        malevichTitle: "Schwarzes Quadrat (Malewitsch)",
+        footer: "Turtle Kunst- & Architektur-Studio — inspiriert von der Sophienkathedrale, den Karpaten und Malewitsch.",
+        subArch: ["Kathedralen", "Türme", "Burgen", "Brücken", "Paläste", "Bergtempel"],
+        subArt: ["Suprematismus", "Kubismus", "Op-Art", "Abstraktion", "Geometrie", "Mosaik"]
+      },
+      "pl": {
+        appTitle: "Studio Architektury i Sztuki Żółwi",
+        appSubtitle: "1000+ dzieł generatywnych • Dwa żywe żółwie-artyści • GitHub Pages Ready",
+        langLabel: "Język:",
+        legendContour: "Kontur",
+        legendFill: "Wypełnienie",
+        play: "Start",
+        pause: "Pauza",
+        reset: "Od nowa",
+        random: "Losowe",
+        save: "PNG",
+        speedLabel: "Prędkość rysowania",
+        slow: "Wolno",
+        normal: "Normalnie",
+        fast: "Szybko",
+        instant: "Natychmiast",
+        catalogHeading: "Katalog obrazów (1000 stylów)",
+        tabAll: "Wszystkie (1000)",
+        tabArch: "Architektura (500)",
+        tabArt: "Sztuka (500)",
+        searchPlaceholder: "Szukaj po nazwie lub #...",
+        allSubstyles: "Wszystkie podstyle",
+        found: "Znaleziono",
+        loadMore: "Załaduj więcej",
+        statusReady: "Gotowe do malowania",
+        statusContour: "Złoty żółw rysuje kontury...",
+        statusFill: "Niebieski żółw wypełnia kolory...",
+        statusPaused: "Wstrzymano",
+        statusDone: "Obraz ukończony!",
+        catArch: "Architektura",
+        catArt: "Sztuka",
+        sophiaTitle: "Sobór Mądrości Bożej i Karpaty",
+        malevichTitle: "Czarny kwadrat (Malewicz)",
+        footer: "Studio Architektury i Sztuki Żółwi — inspirowane Soborem Mądrości Bożej w Kijowie, Karpatami i Malewiczem.",
+        subArch: ["Katedry", "Wieże", "Zamki", "Mosty", "Pałace", "Świątynie górskie"],
+        subArt: ["Suprematyzm", "Kubizm", "Op-art", "Abstrakcja", "Geometria", "Mozaika"]
+      }
+    };
+
+    let currentLang = "uk";
+
+    // =========================================================================
+    // 2. DETERMINISTIC PRNG & 1000-ITEM CATALOG GENERATOR
+    // =========================================================================
+    function mulberry32(a) {
+      return function () {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const ARCH_PREFIX = ["Золота", "Карпатська", "Північна", "Барокова", "Смарагдова", "Кам'яна", "Зоряна", "Давня", "Висока", "Світла"];
+    const ART_PREFIX = ["Авангардна", "Ритмічна", "Хроматична", "Супрематична", "Кристалічна", "Гармонійна", "Контрастна", "Сонцесяйна", "Динамічна", "Чиста"];
+
+    const PALETTES = [
+      ["#10243a", "#386b78", "#f4cb5f", "#f3ead8", "#264b41"],
+      ["#1f2937", "#4b5563", "#e63946", "#f4ede1", "#1d3557"],
+      ["#1a1423", "#3d314a", "#f4cb5f", "#e9dec6", "#684756"],
+      ["#0f2b2e", "#2b6777", "#c8d8e4", "#f2f2f2", "#52ab98"],
+      ["#2b2623", "#6e4f28", "#d4a130", "#f5efe2", "#9e2a2b"],
+      ["#1b263b", "#415a77", "#778da9", "#e0e1dd", "#e09f3e"],
+    ];
+
+    const catalog = [];
+
+    // 500 Architecture items (#001 - #500)
+    for (let i = 1; i <= 500; i++) {
+      const subIdx = (i === 1) ? 0 : (i % 6);
+      const pal = PALETTES[i % PALETTES.length];
+      catalog.push({
+        id: i,
+        category: "architecture",
+        subIdx,
+        seed: i * 1337,
+        isSpecial: i === 1 ? "sophia" : null,
+        palette: pal,
+        titleKey: i === 1 ? "sophiaTitle" : null,
+        rawTitle: i === 1 ? null : `${ARCH_PREFIX[i % ARCH_PREFIX.length]} композиція #${i}`
+      });
+    }
+
+    // 500 Art items (#501 - #1000)
+    for (let i = 501; i <= 1000; i++) {
+      const localIdx = i - 500;
+      const subIdx = (localIdx === 1) ? 0 : (localIdx % 6);
+      const pal = PALETTES[(i + 2) % PALETTES.length];
+      catalog.push({
+        id: i,
+        category: "art",
+        subIdx,
+        seed: i * 7919,
+        isSpecial: localIdx === 1 ? "malevich" : null,
+        palette: pal,
+        titleKey: localIdx === 1 ? "malevichTitle" : null,
+        rawTitle: localIdx === 1 ? null : `${ART_PREFIX[localIdx % ART_PREFIX.length]} форма #${localIdx}`
+      });
+    }
+
+    function getArtworkTitle(item) {
+      if (item.titleKey) return I18N[currentLang][item.titleKey];
+      const sub = item.category === "architecture"
+        ? I18N[currentLang].subArch[item.subIdx]
+        : I18N[currentLang].subArt[item.subIdx];
+      return `${sub} #${String(item.id).padStart(3, "0")}`;
+    }
+
+    function getSubstyleLabel(item) {
+      return item.category === "architecture"
+        ? I18N[currentLang].subArch[item.subIdx]
+        : I18N[currentLang].subArt[item.subIdx];
+    }
+
+    // =========================================================================
+    // 3. DRAWING COMMAND BUILDER (CONTOUR + FILL STEPS FOR TWO TURTLES)
+    // =========================================================================
+    // All coordinates are in virtual space: 0..600 x 0..600
+    function buildCommands(item) {
+      const cmds = [];
+      const addPoly = (pts, fill, stroke, lineWidth = 2) => {
+        if (fill) cmds.push({ type: "fillPoly", pts, color: fill, x: pts[0][0], y: pts[0][1] });
+        if (stroke) cmds.push({ type: "strokePoly", pts, color: stroke, width: lineWidth, x: pts[0][0], y: pts[0][1] });
+      };
+      const addRect = (x, y, w, h, fill, stroke, lineWidth = 1.5) => {
+        addPoly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill, stroke, lineWidth);
+      };
+      const addCircle = (cx, cy, r, fill, stroke, lineWidth = 1.5) => {
+        if (fill) cmds.push({ type: "fillCircle", cx, cy, r, color: fill, x: cx + r, y: cy });
+        if (stroke) cmds.push({ type: "strokeCircle", cx, cy, r, color: stroke, width: lineWidth, x: cx + r, y: cy });
+      };
+
+      // Special #1: St. Sophia Cathedral & Carpathians
+      if (item.isSpecial === "sophia") {
+        // Uniform coordinate transform: maps Turtle coords (-300..300, -300..300)
+        // directly to canvas (0..600, 600..0) with 1:1 aspect ratio so circles stay perfect circles
+        const tx = (x) => x + 300;
+        const ty = (y) => 300 - y;
+        const tPts = (pts) => pts.map(([x, y]) => [tx(x), ty(y)]);
+        const tRect = (x, y, w, h, fill, stroke = null, lw = 1) => {
+          addRect(tx(x), ty(y + h), w, h, fill, stroke, lw);
+        };
+        const tPoly = (pts, fill, stroke = null, lw = 1) => {
+          addPoly(tPts(pts), fill, stroke, lw);
+        };
+        const tLine = (pts, color, width = 2) => {
+          cmds.push({
+            type: "strokePoly",
+            pts: tPts(pts),
+            color,
+            width,
+            x: tx(pts[0][0]),
+            y: ty(pts[0][1])
+          });
+        };
+        const tDot = (x, y, r, color) => {
+          addCircle(tx(x), ty(y), r, color, null);
+        };
+
+        // 1. Sky gradient (26 horizontal bands from #b9cacc at bottom to #1e3c5f at top)
+        for (let i = 0; i < 26; i++) {
+          const r = Math.round(185 + (30 - 185) * (i / 25));
+          const g = Math.round(202 + (60 - 202) * (i / 25));
+          const b = Math.round(204 + (95 - 204) * (i / 25));
+          const hex = `#${[r, g, b].map(v => v.toString(16).padStart(2, "0")).join("")}`;
+          tRect(-300, -140 + i * 18, 600, 19, hex);
+        }
+
+        // 2. Sun: perfect circle at (175, 185) with radius 38
+        tDot(175, 185, 38, "#f4cf70");
+
+        // 3. Thin light clouds
+        [
+          [-240, 210, 112],
+          [80, 225, 125],
+          [-260, 150, 82],
+          [160, 130, 90]
+        ].forEach(([x, y, len]) => {
+          tLine([[x, y], [x + len * 0.48, y + 3], [x + len, y + 1]], "#bccdcf", 2);
+        });
+
+        // 4. Carpathian mountains (4 layered ridges)
+        const rng = mulberry32(24);
+        const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
+        ["#547b9c", "#386b78", "#205a63", "#15444d"].forEach((c, j) => {
+          const pts = [[-300, -160], [-300, 110 - j * 42]];
+          for (let x = -280; x <= 300; x += 20) {
+            pts.push([x, 115 - j * 40 + 48 * Math.sin(x / 75 + j) + randInt(-20, 20)]);
+          }
+          pts.push([300, -160]);
+          tPoly(pts, c, c, 1.5);
+        });
+
+        // Pine trees ONLY on left and right edges of the cathedral
+        const drawPine = (x, y, r) => {
+          const pts = [];
+          for (let i = 0; i < 3; i++) {
+            const ang = (90 + i * 120) * (Math.PI / 180);
+            pts.push([x + r * Math.cos(ang), y + r * Math.sin(ang)]);
+          }
+          tPoly(pts, "#275e4d", "#1e4a3d", 2);
+        };
+        for (let x = -285; x < -160; x += 26) {
+          drawPine(x, -135 + randInt(-10, 12) + 25, 26);
+        }
+        for (let x = 170; x < 290; x += 26) {
+          drawPine(x, -135 + randInt(-10, 12) + 25, 26);
+        }
+
+        // 5. Cobblestone plaza at the bottom
+        tRect(-300, -300, 600, 155, "#aab2ab");
+
+        // Cathedral color palette & helper functions
+        const white = "#f3ead8", shadow = "#c6c5b6", cornice = "#adac9e";
+        const gold = ["#805212", "#cf9a34", "#f4cb5f", "#ffe6a0"];
+        const green = ["#264b41", "#467360", "#68946e", "#add09c"];
+
+        const arch = (x, y, width, height, color) => {
+          const a = width / 2;
+          const c = y + height - a;
+          const arc = [];
+          for (let i = 0; i <= 18; i++) {
+            const u = (i * Math.PI) / 18;
+            arc.push([x + a * Math.cos(u), c + a * Math.sin(u)]);
+          }
+          tPoly([[x - a, y], [x + a, y], ...arc], color, null);
+        };
+
+        const win = (x, y, w, h) => {
+          arch(x, y - 3, w + 8, h + 8, "#ada895");
+          arch(x, y, w, h, "#42505a");
+          tLine([[x, y + 1], [x, y + h - 4]], "#827f70", 1);
+          tLine([[x - w / 2, y + h * 0.45], [x + w / 2, y + h * 0.45]], "#827f70", 1);
+        };
+
+        const pediment = (x, y, width, rise, shade) => {
+          const edge = [];
+          for (let i = -20; i <= 20; i++) {
+            edge.push([x + (i * width) / 40, y + rise * Math.pow(Math.cos((i * Math.PI) / 40), 2)]);
+          }
+          tPoly([[x - width / 2, y - 9], ...edge, [x + width / 2, y - 9]], shade, null);
+          tLine(edge, "#e2dac4", 3);
+        };
+
+        const cross = (x, y, s) => {
+          tLine([[x, y], [x, y + 22 * s]], "#a97125", Math.max(2, 3 * s));
+          tLine([[x - 6 * s, y + 14 * s], [x + 6 * s, y + 14 * s]], "#e8b955", Math.max(2, 3 * s));
+          tDot(x, y + 22 * s, Math.max(1.2, 2 * s), "#efc36b");
+        };
+
+        const dome = (x, y, s, palette) => {
+          const [dark, base, light, glint] = palette;
+          // Drum base extending solidly down into roof/facade below
+          tRect(x - 26 * s, y - 16 * s, 52 * s, 47 * s, shadow);
+          tRect(x - 24 * s, y - 14 * s, 32 * s, 45 * s, white);
+          [-13, 0, 13].forEach(dx => {
+            arch(x + dx * s, y - 3 * s, 7 * s, 25 * s, "#566065");
+          });
+          tRect(x - 28 * s, y + 27 * s, 56 * s, 6 * s, cornice);
+          const dy = y + 31 * s;
+          const profile = [[29, 0], [32, 8], [30, 17], [25, 25], [18, 32], [12, 40], [8, 46], [6, 54]];
+          const side = (dir, scale) => profile.map(([w, h]) => [x + dir * w * s * scale, dy + h * s]);
+          tPoly([...side(-1, 1), ...side(1, 1).reverse()], dark, null);
+          tPoly([...side(-1, 0.96), ...side(1, 0.55).reverse()], base, null);
+          tPoly([...side(-1, 0.57), ...side(1, 0.06).reverse()], light, null);
+          tLine(side(-1, 0.27), glint, Math.max(1, 2 * s));
+          tLine([[x - 29 * s, dy], [x + 29 * s, dy]], dark, Math.max(1, 3 * s));
+          tRect(x - 6 * s, dy + 52 * s, 12 * s, 8 * s, base);
+          cross(x, dy + 60 * s, s);
+        };
+
+        // 6. ST. SOPHIA CATHEDRAL
+        // Connecting back roofs & upper walls FIRST so zero domes float
+        tPoly([
+          [-155, -52], [-155, -10], [-114, 1], [-108, 19], [-85, 29],
+          [-81, 56], [-38, 56], [-20, 73], [20, 73], [38, 56], [81, 56],
+          [85, 29], [108, 19], [114, 1], [155, -10], [155, -52]
+        ], "#637e71", "#4a6156", 1);
+
+        tPoly([
+          [-108, -51], [-108, 15], [-76, 46], [-35, 46], [-20, 60], [20, 60],
+          [35, 46], [76, 46], [108, 15], [108, -51]
+        ], "#ded8c5", null);
+        tLine([
+          [-108, 16], [-76, 47], [-35, 47], [-20, 62], [20, 62],
+          [35, 47], [76, 47], [108, 16]
+        ], "#939e86", 2);
+
+        // Back/upper domes seated firmly on the roofs above
+        [
+          [-166, -45, 0.57], [-124, 4, 0.69], [-72, 62, 0.67],
+          [72, 62, 0.67], [124, 4, 0.69], [166, -45, 0.57]
+        ].forEach(([dx, dy, ds]) => dome(dx, dy, ds, green));
+        dome(0, 67, 1.32, gold);
+
+        // Front white galleries
+        tRect(-177, -144, 354, 117, shadow);
+        tRect(-172, -136, 344, 105, white);
+        tRect(-176, -91, 352, 5, cornice);
+        tRect(-176, -35, 352, 4, cornice);
+
+        [-145, -110, -75, 75, 110, 145].forEach(wx => {
+          win(wx, -128, 15, 28);
+          win(wx, -80, 17, 30);
+        });
+
+        [-180, -126, 126, 171].forEach(px => {
+          tRect(px, -143, 9, 112, "#ded6c0");
+          tRect(px - 2, -148, 13, 7, "#aea993");
+        });
+
+        // Side baroque curved pediments + green domes seated directly on top
+        pediment(-117, -32, 102, 36, white);
+        pediment(117, -32, 102, 36, white);
+        dome(-116, -26, 0.82, green);
+        dome(116, -26, 0.82, green);
+
+        // Central white facade
+        tRect(-65, -146, 130, 153, shadow);
+        tRect(-60, -140, 118, 143, white);
+        pediment(0, 2, 130, 36, white);
+
+        [-58, 50].forEach(px => {
+          tRect(px, -142, 9, 145, "#ded6c0");
+          tRect(px - 2, -146, 13, 6, cornice);
+        });
+
+        [-35, 0, 35].forEach(wx => {
+          win(wx, -57, 15, 33);
+        });
+
+        tRect(-64, -72, 128, 5, cornice);
+        arch(0, -142, 44, 57, "#aa9b80");
+        arch(0, -142, 33, 48, "#514739");
+        tLine([[0, -140], [0, -98]], "#928165", 2);
+
+        // 4 stone steps
+        for (let i = 0; i < 4; i++) {
+          tRect(-40 - i * 3, -146 - i * 4, 80 + 6 * i, 3, "#817b6d");
+        }
+
+        // Cobblestone perspective lines
+        for (let x = -280; x <= 280; x += 40) {
+          tLine([[x, -300], [x * 0.41, -163]], "#8a928e", 1);
+        }
+        [-176, -194, -218, -250, -285].forEach(py => {
+          tLine([[-300, py], [300, py]], "#8a928e", 1);
+        });
+        return cmds;
+      }
+
+      // Special #501: Malevich Black Square
+      if (item.isSpecial === "malevich") {
+        addRect(0, 0, 600, 600, "#e9dec6", null);
+        addRect(85, 85, 430, 430, "#f5efe2", "#d1c3a7", 2);
+        const cx = 300, cy = 300, side = 290, ang = -2 * Math.PI / 180;
+        const b = side / 2;
+        const pts = [[-b, -b], [b, -b], [b, b], [-b, b]].map(([lx, ly]) => [
+          cx + lx * Math.cos(ang) - ly * Math.sin(ang),
+          cy + lx * Math.sin(ang) + ly * Math.cos(ang)
+        ]);
+        // Contour first, then multi-row brush fill for authentic turtle feel
+        cmds.push({ type: "strokePoly", pts, color: "#171a1e", width: 4, x: pts[0][0], y: pts[0][1] });
+        const rows = 20;
+        for (let r = 0; r < rows; r++) {
+          const ly = -b + (r + 0.5) * (side / rows);
+          const p1 = [cx - b * Math.cos(ang) - ly * Math.sin(ang), cy - b * Math.sin(ang) + ly * Math.cos(ang)];
+          const p2 = [cx + b * Math.cos(ang) - ly * Math.sin(ang), cy + b * Math.sin(ang) + ly * Math.cos(ang)];
+          cmds.push({ type: "fillLine", p1: r % 2 ? p2 : p1, p2: r % 2 ? p1 : p2, color: "#171a1e", width: (side / rows) + 2, x: r % 2 ? p1[0] : p2[0], y: r % 2 ? p1[1] : p2[1] });
+        }
+        cmds.push({ type: "strokePoly", pts, color: "#171a1e", width: 3, x: pts[0][0], y: pts[0][1] });
+        return cmds;
+      }
+
+      // Procedural Generators for the other 998 artworks
+      const rng = mulberry32(item.seed);
+      const [cBg, cMid, cAcc, cLight, cDark] = item.palette;
+
+      if (item.category === "architecture") {
+        // Sky
+        addRect(0, 0, 600, 440, cBg, null);
+        // Sun / Moon
+        addCircle(100 + rng() * 400, 80 + rng() * 110, 26 + rng() * 24, cAcc, cLight, 1);
+        // Hills
+        const hPts = [[0, 440], [0, 290 + rng() * 60]];
+        for (let x = 40; x <= 600; x += 40) hPts.push([x, 260 + rng() * 100]);
+        hPts.push([600, 440]);
+        addPoly(hPts, cMid, cDark, 1.5);
+        // Ground
+        addRect(0, 440, 600, 160, cDark, null);
+
+        // Building blocks based on substyle
+        const towers = 2 + Math.floor(rng() * 4);
+        for (let t = 0; t < towers; t++) {
+          const bw = 60 + rng() * 85;
+          const bh = 120 + rng() * 180;
+          const bx = 90 + (t / towers) * 380 + (rng() * 30 - 15);
+          const by = 440 - bh;
+          addRect(bx, by, bw, bh, cLight, cDark, 2);
+
+          // Roof or Dome
+          if (item.subIdx === 0 || item.subIdx === 4) {
+            addCircle(bx + bw / 2, by, bw * 0.42, cAcc, cDark, 2);
+            cmds.push({ type: "strokePoly", pts: [[bx + bw / 2, by - bw * 0.42], [bx + bw / 2, by - bw * 0.72]], color: cAcc, width: 3, x: bx + bw / 2, y: by - bw * 0.72 });
+          } else {
+            addPoly([[bx - 6, by], [bx + bw / 2, by - 45 - rng() * 35], [bx + bw + 6, by]], cAcc, cDark, 2);
+          }
+          // Windows
+          for (let wy = by + 22; wy < 415; wy += 32) {
+            for (let wx = bx + 14; wx < bx + bw - 18; wx += 24) {
+              addRect(wx, wy, 10, 16, cBg, cMid, 1);
+            }
+          }
+        }
+        // Bridge arch if Bridges substyle
+        if (item.subIdx === 3) {
+          addRect(0, 390, 600, 18, cLight, cDark, 2);
+          for (let ax = 80; ax <= 520; ax += 110) {
+            addCircle(ax, 445, 36, cBg, cDark, 2);
+          }
+        }
+      } else {
+        // Art Procedural Composition (Suprematism, Cubism, Op Art, Abstract, Geometry, Mosaic)
+        addRect(0, 0, 600, 600, cLight, null);
+        addRect(42, 42, 516, 516, "#f7f3eb", cDark, 2);
+        const count = 8 + Math.floor(rng() * 14);
+        const colors = [cBg, cMid, cAcc, cDark, "#c93b2b", "#264b41"];
+
+        for (let i = 0; i < count; i++) {
+          const col = colors[Math.floor(rng() * colors.length)];
+          const shape = Math.floor(rng() * 3);
+          const cx = 100 + rng() * 400;
+          const cy = 100 + rng() * 400;
+          if (shape === 0) {
+            const w = 40 + rng() * 150;
+            const h = 25 + rng() * 130;
+            const ang = (rng() - 0.5) * 1.2;
+            const pts = [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([lx, ly]) => [
+              cx + lx * Math.cos(ang) - ly * Math.sin(ang),
+              cy + lx * Math.sin(ang) + ly * Math.cos(ang)
+            ]);
+            addPoly(pts, col, cDark, 1.5);
+          } else if (shape === 1) {
+            addCircle(cx, cy, 18 + rng() * 58, col, cDark, 1.5);
+          } else {
+            const r = 30 + rng() * 85;
+            const pts = [];
+            for (let k = 0; k < 3; k++) {
+              const a = rng() * Math.PI * 2;
+              pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+            }
+            addPoly(pts, col, cDark, 1.5);
+          }
+        }
+      }
+
+      return cmds;
+    }
+
+    // =========================================================================
+    // 4. CANVAS RENDERER & TWO ANIMATED ARTIST TURTLES
+    // =========================================================================
+    const canvas = document.getElementById("artCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Offscreen canvas stores the painted artwork permanently while turtles float above
+    const bufferCanvas = document.createElement("canvas");
+    bufferCanvas.width = 600;
+    bufferCanvas.height = 600;
+    const bCtx = bufferCanvas.getContext("2d");
+
+    let currentItem = catalog[0];
+    let commands = [];
+    let cmdIndex = 0;
+    let isPlaying = false;
+    let speed = 4;
+    let rafId = null;
+
+    const contourTurtle = { x: 80, y: 520, angle: 0, color: "#f4cb5f" };
+    const fillTurtle = { x: 520, y: 520, angle: Math.PI, color: "#38bdf8" };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.round(rect.width * dpr));
+      canvas.height = Math.max(300, Math.round(rect.height * dpr));
+      renderFrame();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawTurtleSprite(t, isActive) {
+      const scaleX = canvas.width / 600;
+      const scaleY = canvas.height / 600;
+      ctx.save();
+      ctx.translate(t.x * scaleX, t.y * scaleY);
+      ctx.rotate(t.angle);
+      const s = Math.min(scaleX, scaleY) * 1.05;
+
+      // Active glow
+      if (isActive) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 19 * s, 0, Math.PI * 2);
+        ctx.fillStyle = t.color === "#f4cb5f" ? "rgba(244,203,95,0.28)" : "rgba(56,189,248,0.28)";
+        ctx.fill();
+      }
+      // Legs
+      ctx.fillStyle = "#2d5a42";
+      [[-8, -10], [8, -10], [-8, 10], [8, 10]].forEach(([lx, ly]) => {
+        ctx.beginPath();
+        ctx.arc(lx * s, ly * s, 4.2 * s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Head
+      ctx.beginPath();
+      ctx.arc(14 * s, 0, 5.2 * s, 0, Math.PI * 2);
+      ctx.fill();
+      // Shell
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12 * s, 9.5 * s, 0, 0, Math.PI * 2);
+      ctx.fillStyle = t.color;
+      ctx.fill();
+      ctx.lineWidth = 1.8 * s;
+      ctx.strokeStyle = "#0f1d2e";
+      ctx.stroke();
+
+      // Shell inner pattern
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5 * s, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(15,29,46,0.5)";
+      ctx.lineWidth = 1.2 * s;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function executeCommand(cmd) {
+      bCtx.save();
+      if (cmd.type === "fillPoly") {
+        bCtx.beginPath();
+        bCtx.moveTo(cmd.pts[0][0], cmd.pts[0][1]);
+        for (let i = 1; i < cmd.pts.length; i++) bCtx.lineTo(cmd.pts[i][0], cmd.pts[i][1]);
+        bCtx.closePath();
+        bCtx.fillStyle = cmd.color;
+        bCtx.fill();
+        fillTurtle.angle = Math.atan2(cmd.y - fillTurtle.y, cmd.x - fillTurtle.x);
+        fillTurtle.x = cmd.x;
+        fillTurtle.y = cmd.y;
+      } else if (cmd.type === "strokePoly") {
+        bCtx.beginPath();
+        bCtx.moveTo(cmd.pts[0][0], cmd.pts[0][1]);
+        for (let i = 1; i < cmd.pts.length; i++) bCtx.lineTo(cmd.pts[i][0], cmd.pts[i][1]);
+        if (cmd.pts.length > 2) bCtx.closePath();
+        bCtx.strokeStyle = cmd.color;
+        bCtx.lineWidth = cmd.width || 2;
+        bCtx.stroke();
+        contourTurtle.angle = Math.atan2(cmd.y - contourTurtle.y, cmd.x - contourTurtle.x);
+        contourTurtle.x = cmd.x;
+        contourTurtle.y = cmd.y;
+      } else if (cmd.type === "fillCircle") {
+        bCtx.beginPath();
+        bCtx.arc(cmd.cx, cmd.cy, cmd.r, 0, Math.PI * 2);
+        bCtx.fillStyle = cmd.color;
+        bCtx.fill();
+        fillTurtle.angle = Math.atan2(cmd.y - fillTurtle.y, cmd.x - fillTurtle.x);
+        fillTurtle.x = cmd.x;
+        fillTurtle.y = cmd.y;
+      } else if (cmd.type === "strokeCircle") {
+        bCtx.beginPath();
+        bCtx.arc(cmd.cx, cmd.cy, cmd.r, 0, Math.PI * 2);
+        bCtx.strokeStyle = cmd.color;
+        bCtx.lineWidth = cmd.width || 2;
+        bCtx.stroke();
+        contourTurtle.angle = Math.atan2(cmd.y - contourTurtle.y, cmd.x - contourTurtle.x);
+        contourTurtle.x = cmd.x;
+        contourTurtle.y = cmd.y;
+      } else if (cmd.type === "fillLine") {
+        bCtx.beginPath();
+        bCtx.moveTo(cmd.p1[0], cmd.p1[1]);
+        bCtx.lineTo(cmd.p2[0], cmd.p2[1]);
+        bCtx.strokeStyle = cmd.color;
+        bCtx.lineWidth = cmd.width;
+        bCtx.lineCap = "round";
+        bCtx.stroke();
+        fillTurtle.angle = Math.atan2(cmd.p2[1] - cmd.p1[1], cmd.p2[0] - cmd.p1[0]);
+        fillTurtle.x = cmd.p2[0];
+        fillTurtle.y = cmd.p2[1];
+      }
+      bCtx.restore();
+    }
+
+    function renderFrame(activeType = null) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bufferCanvas, 0, 0, canvas.width, canvas.height);
+      drawTurtleSprite(contourTurtle, activeType === "contour");
+      drawTurtleSprite(fillTurtle, activeType === "fill");
+    }
+
+    function updateProgressUI(statusKey, activeDotColor = "bg-emerald-400") {
+      const pct = commands.length ? Math.round((cmdIndex / commands.length) * 100) : 0;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("progress-text").textContent = `${pct}%`;
+      document.getElementById("turtle-status").textContent = I18N[currentLang][statusKey];
+      document.getElementById("status-dot").className = `w-2 h-2 rounded-full ${activeDotColor}`;
+    }
+
+    function stepLoop() {
+      if (!isPlaying) return;
+      const stepsPerFrame = speed >= 999 ? commands.length : Math.max(1, Math.floor(speed / 2));
+      let lastType = null;
+
+      for (let i = 0; i < stepsPerFrame; i++) {
+        if (cmdIndex >= commands.length) {
+          isPlaying = false;
+          updateProgressUI("statusDone", "bg-emerald-400");
+          renderFrame(null);
+          return;
+        }
+        const cmd = commands[cmdIndex++];
+        executeCommand(cmd);
+        lastType = (cmd.type === "strokePoly" || cmd.type === "strokeCircle") ? "contour" : "fill";
+      }
+
+      renderFrame(lastType);
+      updateProgressUI(lastType === "contour" ? "statusContour" : "statusFill",
+        lastType === "contour" ? "bg-[#f4cb5f]" : "bg-sky-400");
+      rafId = requestAnimationFrame(stepLoop);
+    }
+
+    function loadArtwork(item, autoPlay = true) {
+      currentItem = item;
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+
+      bCtx.fillStyle = "#f4ede1";
+      bCtx.fillRect(0, 0, 600, 600);
+      commands = buildCommands(item);
+      cmdIndex = 0;
+      contourTurtle.x = 70; contourTurtle.y = 530; contourTurtle.angle = 0;
+      fillTurtle.x = 530; fillTurtle.y = 530; fillTurtle.angle = Math.PI;
+
+      updateCurrentHeader();
+      renderFrame(null);
+      updateProgressUI("statusReady", "bg-emerald-400");
+
+      if (autoPlay) {
+        isPlaying = true;
+        stepLoop();
+      }
+      highlightSelectedCard();
+    }
+
+    function updateCurrentHeader() {
+      const t = I18N[currentLang];
+      const catLabel = currentItem.category === "architecture" ? t.catArch : t.catArt;
+      document.getElementById("current-badge").textContent = `#${String(currentItem.id).padStart(3, "0")} • ${catLabel}`;
+      document.getElementById("current-substyle").textContent = getSubstyleLabel(currentItem);
+      document.getElementById("current-title").textContent = getArtworkTitle(currentItem);
+    }
+
+    // =========================================================================
+    // 5. CATALOG UI, FILTERS, SEARCH & PAGINATION
+    // =========================================================================
+    let activeTab = "all";
+    let activeSubstyle = "all";
+    let searchQuery = "";
+    let visibleLimit = 30;
+
+    function getFilteredCatalog() {
+      return catalog.filter(item => {
+        if (activeTab !== "all" && item.category !== activeTab) return false;
+        if (activeSubstyle !== "all") {
+          const [c, idx] = activeSubstyle.split(":");
+          if (item.category !== c || String(item.subIdx) !== idx) return false;
+        }
+        if (searchQuery.trim() !== "") {
+          const q = searchQuery.toLowerCase();
+          const title = getArtworkTitle(item).toLowerCase();
+          const idStr = String(item.id);
+          if (!title.includes(q) && !idStr.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function populateSubstyleSelect() {
+      const sel = document.getElementById("substyle-select");
+      const t = I18N[currentLang];
+      sel.innerHTML = `<option value="all">${t.allSubstyles}</option>`;
+      if (activeTab === "all" || activeTab === "architecture") {
+        t.subArch.forEach((label, idx) => {
+          sel.innerHTML += `<option value="architecture:${idx}">${t.catArch}: ${label}</option>`;
+        });
+      }
+      if (activeTab === "all" || activeTab === "art") {
+        t.subArt.forEach((label, idx) => {
+          sel.innerHTML += `<option value="art:${idx}">${t.catArt}: ${label}</option>`;
+        });
+      }
+      sel.value = activeSubstyle;
+    }
+
+    function renderCatalog() {
+      const listEl = document.getElementById("catalog-list");
+      const filtered = getFilteredCatalog();
+      document.getElementById("catalog-count").textContent = `${I18N[currentLang].found}: ${filtered.length}`;
+
+      const slice = filtered.slice(0, visibleLimit);
+      listEl.innerHTML = "";
+
+      slice.forEach(item => {
+        const card = document.createElement("button");
+        const isSelected = item.id === currentItem.id;
+        card.dataset.id = item.id;
+        card.className = `catalog-card text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col gap-1.5 ${
+          isSelected
+            ? "bg-[#f4cb5f]/15 border-[#f4cb5f] shadow"
+            : "bg-[#0f1d2e] border-slate-700/80 hover:border-slate-500"
+        }`;
+
+        // Color swatch strip
+        const swatch = item.palette.slice(0, 4).map(c =>
+          `<span class="w-3 h-3 rounded-full border border-white/20" style="background:${c}"></span>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              item.category === "architecture" ? "bg-sky-500/20 text-sky-300" : "bg-amber-500/20 text-amber-300"
+            }">#${String(item.id).padStart(3, "0")}</span>
+            <div class="flex -space-x-1">${swatch}</div>
+          </div>
+          <div class="text-xs font-semibold text-[#f4ede1] leading-snug line-clamp-2">${getArtworkTitle(item)}</div>
+          <div class="text-[10px] text-slate-400">${getSubstyleLabel(item)}</div>
+        `;
+        card.addEventListener("click", () => loadArtwork(item, true));
+        listEl.appendChild(card);
+      });
+
+      const loadMoreBtn = document.getElementById("btn-load-more");
+      loadMoreBtn.style.display = filtered.length > visibleLimit ? "block" : "none";
+      loadMoreBtn.textContent = I18N[currentLang].loadMore;
+    }
+
+    function highlightSelectedCard() {
+      document.querySelectorAll(".catalog-card").forEach(el => {
+        const isSel = Number(el.dataset.id) === currentItem.id;
+        el.className = `catalog-card text-left p-2.5 rounded-xl border transition cursor-pointer flex flex-col gap-1.5 ${
+          isSel
+            ? "bg-[#f4cb5f]/15 border-[#f4cb5f] shadow"
+            : "bg-[#0f1d2e] border-slate-700/80 hover:border-slate-500"
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // 6. LANGUAGE SWITCHER & EVENT HANDLERS
+    // =========================================================================
+    function applyLanguage(lang) {
+      currentLang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.getElementById("app-title").textContent = t.appTitle;
+      document.getElementById("app-subtitle").textContent = t.appSubtitle;
+      document.getElementById("lang-label").textContent = t.langLabel;
+      document.getElementById("legend-contour").textContent = t.legendContour;
+      document.getElementById("legend-fill").textContent = t.legendFill;
+      document.getElementById("speed-label").textContent = t.speedLabel;
+      document.getElementById("catalog-heading").textContent = t.catalogHeading;
+      document.getElementById("tab-all").textContent = t.tabAll;
+      document.getElementById("tab-arch").textContent = t.tabArch;
+      document.getElementById("tab-art").textContent = t.tabArt;
+      document.getElementById("search-input").placeholder = t.searchPlaceholder;
+      document.getElementById("footer-text").textContent = t.footer;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+
+      populateSubstyleSelect();
+      updateCurrentHeader();
+      renderCatalog();
+    }
+
+    // Controls
+    document.getElementById("lang-select").addEventListener("change", e => applyLanguage(e.target.value));
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (cmdIndex >= commands.length) {
+        loadArtwork(currentItem, true);
+      } else if (!isPlaying) {
+        isPlaying = true;
+        stepLoop();
+      }
+    });
+
+    document.getElementById("btn-pause").addEventListener("click", () => {
+      isPlaying = false;
+      updateProgressUI("statusPaused", "bg-amber-400");
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      loadArtwork(currentItem, false);
+    });
+
+    document.getElementById("btn-random").addEventListener("click", () => {
+      const randItem = catalog[Math.floor(Math.random() * catalog.length)];
+      loadArtwork(randItem, true);
+    });
+
+    document.getElementById("btn-save").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `turtle-studio-${currentItem.id}.png`;
+      link.href = bufferCanvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // Speed Controls
+    const speedSlider = document.getElementById("speed-slider");
+    const speedValue = document.getElementById("speed-value");
+    function setSpeed(val) {
+      speed = Number(val);
+      speedValue.textContent = speed >= 999 ? I18N[currentLang].instant : `${speed}x`;
+      if (speed < 999) speedSlider.value = speed;
+      document.querySelectorAll(".speed-preset").forEach(btn => {
+        const match = Number(btn.dataset.speed) === speed;
+        btn.className = `speed-preset px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+          match
+            ? "bg-[#f4cb5f] text-[#0f1d2e] border-[#f4cb5f]"
+            : "bg-[#0f1d2e] text-[#f4ede1] border-slate-600 hover:border-[#f4cb5f]"
+        }`;
+      });
+    }
+    speedSlider.addEventListener("input", e => setSpeed(e.target.value));
+    document.querySelectorAll(".speed-preset").forEach(btn => {
+      btn.addEventListener("click", () => setSpeed(btn.dataset.speed));
+    });
+
+    // Tabs, Search, Filter, Load More
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        activeSubstyle = "all";
+        visibleLimit = 30;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.className = b === btn
+            ? "tab-btn py-2 px-2 rounded-lg text-xs font-semibold bg-[#f4cb5f] text-[#0f1d2e] transition cursor-pointer"
+            : "tab-btn py-2 px-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer";
+        });
+        populateSubstyleSelect();
+        renderCatalog();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      visibleLimit = 30;
+      renderCatalog();
+    });
+
+    document.getElementById("substyle-select").addEventListener("change", e => {
+      activeSubstyle = e.target.value;
+      visibleLimit = 30;
+      renderCatalog();
+    });
+
+    document.getElementById("btn-load-more").addEventListener("click", () => {
+      visibleLimit += 30;
+      renderCatalog();
+    });
+
+    // Initialize
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      applyLanguage("uk");
+      loadArtwork(catalog[0], true); // Start with St. Sophia Cathedral & Carpathians
+    });
+  </script>
+</body>
+</html>
